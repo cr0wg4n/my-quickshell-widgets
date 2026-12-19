@@ -30,7 +30,7 @@ QtObject {
     // --- Settings (overridable in config.json) ---------------------------------
     // Color scheme: "auto" follows ML4W's colors.json; or a name from Palettes.qml.
     readonly property string theme: opt("theme", "auto")
-    // Widgets to show, stacked in this order of appearance: "clock", "gridClock", "stats", "appTime".
+    // Widgets to show, stacked in this order of appearance: "clock", "stats", "appTime".
     readonly property var enabledWidgets: opt("enabledWidgets", ["clock", "stats", "appTime"])
     // "top-right", "top-left", "bottom-right" or "bottom-left"; anything else means top-right.
     readonly property string corner: ["top-left", "bottom-right", "bottom-left"].includes(opt("corner", "")) ? opt("corner", "") : "top-right"

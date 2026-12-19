@@ -56,7 +56,7 @@ Everything is optional. To change settings, copy `config.example.json` to `~/.co
 | Key | Default | Meaning |
 |---|---|---|
 | `theme` | `"auto"` | Color scheme, see Themes |
-| `enabledWidgets` | `["clock", "stats", "appTime"]` | Which widgets show: `clock`, `gridClock`, `stats`, `appTime`. They stack in that fixed order, closing gaps |
+| `enabledWidgets` | `["clock", "stats", "appTime"]` | Which widgets show: `clock`, `stats`, `appTime`. They stack in that fixed order, closing gaps |
 | `corner` | `"top-right"` | `top-left`, `top-right`, `bottom-left` or `bottom-right` |
 | `monitor` | `""` | Output name such as `"DP-1"` (see `hyprctl monitors`); empty = default |
 | `scale` | `1` | Size multiplier, 0.5 to 3 |
@@ -98,7 +98,6 @@ widgets/
   ClockWidget.qml
   StatsWidget.qml
   AppTimeWidget.qml
-  GridClockWidget.qml   alternative clock (day as 96 squares), off by default
 common/
   Theme.qml          singleton: active colors and font (picks auto or a preset)
   Palettes.qml       singleton: the fixed color schemes
@@ -118,7 +117,7 @@ common/
 
 ## Development
 
-`make check` stops the running widgets, loads all four, and fails on any QML warning or error (it won't catch every mistake, such as a misspelled property). Run `make start` afterwards.
+`make check` stops the running widgets, loads all three, and fails on any QML warning or error (it won't catch every mistake, such as a misspelled property). Run `make start` afterwards.
 
 ## Known limits
 

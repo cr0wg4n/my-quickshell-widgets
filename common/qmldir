@@ -1,4 +1,6 @@
 singleton Theme 1.0 Theme.qml
+singleton Constants 1.0 Constants.qml
+singleton Palettes 1.0 Palettes.qml
 GlassWindow 1.0 GlassWindow.qml
 Icon 1.0 Icon.qml
 Ring 1.0 Ring.qml

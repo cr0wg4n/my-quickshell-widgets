@@ -1,4 +1,3 @@
-import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
@@ -7,7 +6,7 @@ import "../common"
 // Screen time per focused app today (top 5) and system uptime.
 GlassWindow {
     id: root
-    implicitWidth: 240
+    implicitWidth: Constants.cardWidth
     implicitHeight: 230
 
     property string day: today()
@@ -36,7 +35,7 @@ GlassWindow {
         }
         const sorted = Object.entries(seconds).sort((a, b) => b[1] - a[1])
         total = sorted.reduce((sum, entry) => sum + entry[1], 0)
-        ranking = sorted.slice(0, 5)
+        ranking = sorted.slice(0, Constants.topAppsCount)
     }
 
     // --- sources -----------------------------------------------------------
@@ -66,14 +65,14 @@ GlassWindow {
 
     FileView {
         id: store
-        path: Quickshell.env("HOME") + "/.local/state/quickshell-apptime-" + root.day + ".json"
+        path: Constants.stateDir + "/quickshell-apptime-" + root.day + ".json"
         printErrors: false // absent on the first run of a day
         onLoaded: try { root.seconds = JSON.parse(text()) } catch (e) { console.log("bad apptime file: " + e) }
     }
 
-    Timer { interval: 1000; running: true; repeat: true; onTriggered: root.tick() }
+    Timer { interval: Constants.appTimeTickMs; running: true; repeat: true; onTriggered: root.tick() }
     Timer {
-        interval: 30000; running: true; repeat: true; triggeredOnStart: true
+        interval: Constants.appTimeSaveMs; running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
             uptimeProbe.running = true
             if (root.total > 0) store.setText(JSON.stringify(root.seconds))

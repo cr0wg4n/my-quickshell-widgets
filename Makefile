@@ -3,15 +3,16 @@
 NAME := mystical-widgets
 DEST := $(or $(XDG_CONFIG_HOME),$(HOME)/.config)/quickshell/$(NAME)
 
-install:  ## link into ~/.config/quickshell so `qs -c mystical-widgets` works
-	mkdir -p $(dir $(DEST))
-	ln -sfn $(CURDIR) $(DEST)
-	@echo "Installed: $(DEST)"
+install:  ## safe to run repeatedly; links into ~/.config/quickshell
+	@mkdir -p $(dir $(DEST))
+	@if [ -e "$(DEST)" ] && [ ! -L "$(DEST)" ]; then \
+		echo "$(DEST) exists and is not a symlink; move it away first" >&2; exit 1; fi
+	@ln -sfn $(CURDIR) $(DEST)
+	@echo "Installed: $(DEST) -> $(CURDIR)"
 	@echo "Autostart: add to hl.on(\"hyprland.start\", ...):  hl.exec_cmd(\"qs -n -d -c $(NAME)\")"
 
 uninstall:
-	rm -f $(DEST)
-
+	@if [ -L "$(DEST)" ]; then rm "$(DEST)" && echo "Removed $(DEST)"; else echo "Nothing to remove"; fi
 
 run:      ## foreground, Ctrl+C to quit
 	qs -p .
@@ -20,7 +21,7 @@ start:    ## background
 	qs -d -p .
 
 stop:
-	qs kill -p .
+	-qs kill -p .
 
 restart: stop start
 

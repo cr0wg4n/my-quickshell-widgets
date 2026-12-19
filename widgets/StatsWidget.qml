@@ -5,8 +5,8 @@ import "../common"
 // CPU (outer), RAM (middle) and storage "/" (inner) rings, plus CPU temperature.
 GlassWindow {
     id: root
-    implicitWidth: 240
-    implicitHeight: 240
+    implicitWidth: Constants.dialSize
+    implicitHeight: Constants.dialSize
     cornerRadius: width / 2
 
     // Ring fractions are 0..1; sizes are GiB; temp is °C (NaN when no sensor).
@@ -30,7 +30,7 @@ GlassWindow {
         stdout: StdioCollector { onStreamFinished: root.parse(text) }
     }
     Timer {
-        interval: 2000; running: true; repeat: true; triggeredOnStart: true
+        interval: Constants.statsIntervalMs; running: true; repeat: true; triggeredOnStart: true
         onTriggered: if (!probe.running) probe.running = true
     }
 

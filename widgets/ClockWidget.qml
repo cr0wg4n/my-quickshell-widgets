@@ -4,8 +4,8 @@ import "../common"
 
 // Analog rune clock: turning rune ring, hour marks, three hands, pulsing orb.
 GlassWindow {
-    implicitWidth: 240
-    implicitHeight: 240
+    implicitWidth: Constants.dialSize
+    implicitHeight: Constants.dialSize
     cornerRadius: width / 2
 
     SystemClock { id: clock; precision: SystemClock.Seconds }
@@ -29,7 +29,7 @@ GlassWindow {
         }
 
         Item { // rune ring, one turn every 3 minutes
-            NumberAnimation on rotation { from: 0; to: 360; duration: 180000; loops: Animation.Infinite }
+            NumberAnimation on rotation { from: 0; to: 360; duration: Constants.runeRingPeriodMs; loops: Animation.Infinite }
             Repeater {
                 model: 12
                 Item {

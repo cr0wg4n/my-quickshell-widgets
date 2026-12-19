@@ -18,7 +18,34 @@ They sit on the desktop layer: above the wallpaper, under every window.
 - Fira Sans Semibold and a font with Elder Futhark runes (e.g. `noto-fonts`)
 - An AMD (`k10temp`) or Intel (`coretemp`) CPU sensor for the temperature; otherwise it shows `n/a`
 
-## Run
+## Install
+
+1. Install the requirements above (on Arch: `quickshell`, `ttf-fira-sans`, `noto-fonts`).
+2. Clone and install:
+
+   ```sh
+   git clone <repo-url> ~/Code/my-quickshell-widgets
+   cd ~/Code/my-quickshell-widgets
+   make install
+   ```
+
+   This links the folder to `~/.config/quickshell/mystical-widgets`. It does not touch your existing Quickshell config.
+
+3. Start it at login: add this line inside the `hl.on("hyprland.start", ...)` block of your Hyprland config (e.g. `~/.config/hypr/conf/autostart.lua`):
+
+   ```lua
+   hl.exec_cmd("qs -n -d -c mystical-widgets")
+   ```
+
+   (`-n` prevents duplicates, `-d` runs it in the background.)
+
+4. Start it now without logging out: `qs -n -d -c mystical-widgets`.
+
+To stop it: `qs kill -c mystical-widgets`. To remove: delete the autostart line, stop it, then `make uninstall`.
+
+## Run from the repo
+
+Without installing, from the repo folder:
 
 ```sh
 make run       # foreground, Ctrl+C to quit
@@ -26,12 +53,6 @@ make start     # background
 make stop
 make restart
 make logs
-```
-
-To start at login, add this inside the `hl.on("hyprland.start", ...)` block of your Hyprland config (adjust the path):
-
-```lua
-hl.exec_cmd("qs -d -p ~/Code/open-source/my-quickshell-widgets")
 ```
 
 ## How it works

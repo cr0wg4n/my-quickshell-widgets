@@ -49,9 +49,24 @@ To uninstall: remove the autostart line, stop it, `make uninstall`.
 
 Other commands (for the repo copy): `make start`, `make stop`, `make restart`, `make logs`.
 
+## Configuration
+
+Everything is optional. To change settings, copy `config.example.json` to `~/.config/mystical-widgets/config.json` and keep only the keys you want. It reloads live, and it lives outside the repo, so updating with `git pull` never conflicts with your settings.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `theme` | `"auto"` | Color scheme, see Themes |
+| `enabledWidgets` | `["clock", "stats", "appTime"]` | Which widgets show: `clock`, `gridClock`, `stats`, `appTime`. They stack in that fixed order, closing gaps |
+| `corner` | `"top-right"` | `top-left`, `top-right`, `bottom-left` or `bottom-right` |
+| `monitor` | `""` | Output name such as `"DP-1"` (see `hyprctl monitors`); empty = default |
+| `scale` | `1` | Size multiplier, 0.5 to 3 |
+| `panelTintOpacity` | `0.8` | Panel darkness, 0 to 1 (higher = darker) |
+| `idleTimeoutSec` | `120` | App time pauses after this long without input; `0` = never |
+| `diskPath` | `"/"` | Mount point shown by the storage ring |
+
 ## Themes
 
-Set `theme` in `common/Constants.qml`:
+Set `theme` in the config file:
 
 | Theme | Colors |
 |---|---|
@@ -72,8 +87,8 @@ To add a theme, add an entry with the same six colors to `common/Palettes.qml`.
 ## How it works
 
 - **Colors**: with `auto`, `common/Theme.qml` reads `~/.config/ml4w/colors/colors.json` and reloads when it changes, so widgets follow your wallpaper and theme with no restart.
-- **Stats**: every 2 s one shell command reads `/proc/stat` (CPU), `/proc/meminfo` (RAM), `df` (storage) and the hwmon sensor (temperature). RAM and storage are in GiB.
-- **App time**: counts one second per second for the focused window's class. Saved every 30 s to `~/.local/state/quickshell-apptime-<date>.json`, one file per day, so restarts keep the counts. Uptime comes from `/proc/uptime`.
+- **Stats**: every 2 s one shell command reads `/proc/stat` (CPU), `/proc/meminfo` (RAM), `df` (storage) and the first hwmon CPU sensor it finds (`k10temp`, `coretemp`, `zenpower`, `cpu_thermal`, `acpitz`). RAM and storage are in GiB.
+- **App time**: counts one second per second for the focused window's class. Pauses when you have been idle for `idleTimeoutSec`. Saved every 10 s to `~/.local/state/quickshell-apptime-<date>.json`, one file per day, so restarts keep the counts. Uptime comes from `/proc/uptime`.
 
 ## Layout
 
@@ -83,11 +98,11 @@ widgets/
   ClockWidget.qml
   StatsWidget.qml
   AppTimeWidget.qml
-  GridClockWidget.qml   alternative clock (day as 96 squares), not loaded by default
+  GridClockWidget.qml   alternative clock (day as 96 squares), off by default
 common/
   Theme.qml          singleton: active colors and font (picks auto or a preset)
   Palettes.qml       singleton: the fixed color schemes
-  Constants.qml      singleton: sizes, margins, intervals, paths
+  Constants.qml      singleton: defaults, plus the config.json overrides
   GlassWindow.qml    base panel: position, dark tint, desktop layer
   Ring.qml           circular gauge
   Icon.qml           tinted Lucide icon; SVGs in common/icons (ISC license)
@@ -95,19 +110,25 @@ common/
 
 ## Customize
 
-- **Sizes, margins, darkness, intervals, paths**: `common/Constants.qml` (`panelTintOpacity`: higher = darker).
+- **Settings above**: `config.json`. **Sizes, margins, intervals, paths**: defaults in `common/Constants.qml`.
 - **Above windows instead of under**: change `WlrLayer.Bottom` to `WlrLayer.Top` in `common/GlassWindow.qml`.
-- **Which widgets show**: edit `enabledWidgets` in `common/Constants.qml` (`"clock"`, `"stats"`, `"appTime"`); the rest move up. To try the grid clock, add a `LazyLoader` for `GridClockWidget` in `shell.qml`.
-- **New widget**: create `widgets/MyWidget.qml` with a `GlassWindow { ... }` root, then add `MyWidget {}` to `shell.qml`.
+- **New widget**: create `widgets/MyWidget.qml` with a `GlassWindow { ... }` root, then add a `LazyLoader` for it in `shell.qml` (copy an existing one) and its name to the `enabledWidgets` default in `common/Constants.qml` (or to your config).
 - **New icon**: save a [Lucide](https://lucide.dev) SVG as `common/icons/<name>.svg` with `currentColor` replaced by `white`, then use `Icon { name: "<name>"; tint: Theme.primary }`.
-- **Colors**: `theme` in `common/Constants.qml` (see Themes). **Font**: `common/Theme.qml`.
+- **Colors**: `theme` (see Themes). **Font**: `common/Theme.qml`.
+
+## Development
+
+`make check` stops the running widgets, loads all four, and fails on any QML warning or error (it won't catch every mistake, such as a misspelled property). Run `make start` afterwards.
 
 ## Known limits
 
-- App time has no idle detection: an unattended focused window keeps counting.
-- Up to 30 s of app-time counts are lost if the widgets are killed.
-- Storage only reports `/`.
-- Sizes are fixed pixels (no HiDPI scaling), and widgets show on the default monitor only.
+- Up to 10 s of app-time counts are lost if the widgets are killed.
+- Scaling enlarges the whole panel, so text can look slightly soft at non-integer scales.
+- The temperature shows `n/a` if none of the sensors above exists.
+- Not done yet: network/GPU/media widgets, mouse interaction, light themes (the presets are all dark).
 
+## License
+
+MIT, see `LICENSE`. The icons in `common/icons` are from [Lucide](https://lucide.dev) (ISC).
 
 Made with ❤️ by [cr0wg4n](https://github.com/cr0wg4n)

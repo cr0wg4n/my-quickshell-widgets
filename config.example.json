@@ -1,0 +1,10 @@
+{
+  "theme": "auto",
+  "enabledWidgets": ["clock", "stats", "appTime"],
+  "corner": "top-right",
+  "monitor": "",
+  "scale": 1,
+  "panelTintOpacity": 0.8,
+  "idleTimeoutSec": 120,
+  "diskPath": "/"
+}

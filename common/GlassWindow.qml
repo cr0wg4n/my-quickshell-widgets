@@ -2,27 +2,55 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 
-// Base for every widget: a desktop-level, right-aligned panel with a dark tint.
-// Hyprland blurs it through the shared namespace (see README).
-// Children declared in a widget are drawn on top of the tint.
+// Base for every widget: a desktop-level panel with a dark tint.
+// Declare the design size with baseWidth/baseHeight (before Constants.scale is applied);
+// children are laid out inside that design area and drawn on top of the tint.
 PanelWindow {
-    property int topOffset: Constants.panelMargin
+    id: win
+
+    property int baseWidth: Constants.dialSize
+    property int baseHeight: Constants.dialSize
+    property real cornerRadius: Constants.panelRadius // use baseWidth / 2 for a circle
+    property int stackOffset: Constants.panelMargin   // distance from the top/bottom edge
+
     // Where the next widget in the stack starts.
-    readonly property int bottomEdge: topOffset + implicitHeight + Constants.panelGap
+    readonly property int bottomEdge: stackOffset + implicitHeight + Constants.panelGap
 
-    property real cornerRadius: Constants.panelRadius // use width / 2 for a circle
+    default property alias content: stage.data
 
-    anchors { top: true; right: true }
-    margins { top: topOffset; right: Constants.panelMargin }
+    implicitWidth: Math.round(baseWidth * Constants.scale)
+    implicitHeight: Math.round(baseHeight * Constants.scale)
+
+    anchors { top: Constants.atTop; bottom: !Constants.atTop; right: Constants.atRight; left: !Constants.atRight }
+    margins {
+        top: Constants.atTop ? stackOffset : 0
+        bottom: Constants.atTop ? 0 : stackOffset
+        right: Constants.atRight ? Constants.panelMargin : 0
+        left: Constants.atRight ? 0 : Constants.panelMargin
+    }
     color: "transparent"
     exclusiveZone: 0
     WlrLayershell.namespace: Constants.layerNamespace
     WlrLayershell.layer: WlrLayer.Bottom // desktop level: above the wallpaper, under every window
 
-    Rectangle {
-        anchors.fill: parent
-        radius: cornerRadius
-        color: Qt.alpha(Theme.background, Constants.panelTintOpacity)
-        border { color: Theme.outline_variant; width: 1 }
+    Binding { // only override the default output when one is configured
+        target: win; property: "screen"
+        value: Quickshell.screens.find(s => s.name === Constants.monitor) ?? Quickshell.screens[0]
+        when: Constants.monitor !== ""
+    }
+
+    Item {
+        id: stage
+        width: win.baseWidth
+        height: win.baseHeight
+        scale: Constants.scale
+        transformOrigin: Item.TopLeft
+
+        Rectangle {
+            anchors.fill: parent
+            radius: win.cornerRadius
+            color: Qt.alpha(Theme.background, Constants.panelTintOpacity)
+            border { color: Theme.outline_variant; width: 1 }
+        }
     }
 }

@@ -4,9 +4,7 @@ import "../common"
 
 // Analog rune clock: turning rune ring, hour marks, three hands, pulsing orb.
 GlassWindow {
-    implicitWidth: Constants.dialSize
-    implicitHeight: Constants.dialSize
-    cornerRadius: width / 2
+    cornerRadius: baseWidth / 2
 
     SystemClock { id: clock; precision: SystemClock.Seconds }
 
@@ -57,8 +55,18 @@ GlassWindow {
             Rectangle { x: -2; y: -38; width: 4; height: 38; radius: 2; color: Theme.primary } }
         Item { rotation: minutes * 6 // minute hand
             Rectangle { x: -1.5; y: -56; width: 3; height: 56; radius: 1.5; color: Theme.primary } }
-        Item { rotation: seconds * 6 // second hand
+        Item { rotation: seconds * 6 // second hand, sweeps clockwise instead of jumping
+            Behavior on rotation { RotationAnimation { direction: RotationAnimation.Clockwise; duration: 300 } }
             Rectangle { x: -0.5; y: -60; width: 1; height: 68; color: Theme.tertiary } }
+
+        Text { // date, below the hands' pivot
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 36
+            text: Qt.formatDateTime(clock.date, "ddd d").toUpperCase()
+            color: Theme.secondary
+            opacity: 0.8
+            font { family: Theme.font; pixelSize: 11; letterSpacing: 1 }
+        }
 
         Rectangle { // orb
             x: -6; y: -6; width: 12; height: 12; radius: 6

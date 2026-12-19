@@ -2,12 +2,10 @@ import Quickshell.Io
 import QtQuick
 import "../common"
 
-// CPU (outer), RAM (middle) and storage "/" (inner) rings, plus CPU temperature.
+// CPU (outer), RAM (middle) and storage (inner) rings, plus CPU temperature.
 GlassWindow {
     id: root
-    implicitWidth: Constants.dialSize
-    implicitHeight: Constants.dialSize
-    cornerRadius: width / 2
+    cornerRadius: baseWidth / 2
 
     // Ring fractions are 0..1; sizes are GiB; temp is °C (NaN when no sensor).
     property real cpu: 0
@@ -20,13 +18,17 @@ GlassWindow {
     property real temp: NaN
     property var prevCpu: null // last /proc/stat sample, needed for the usage delta
 
-    // One shell call per tick; output lines: cpu, MemTotal, MemAvailable, "used size" of /, temp (m°C).
+    // One shell call per tick; output lines: cpu, MemTotal, MemAvailable, "used size" of the disk, temp (m°C).
     Process {
         id: probe
+        // $1 is the mount to report; the sensor loop tries the best CPU sensors first.
         command: ["sh", "-c",
             "head -1 /proc/stat; grep -E '^Mem(Total|Available)' /proc/meminfo; " +
-            "df -B1 --output=used,size / | tail -1; " +
-            "cat $(grep -lxE 'k10temp|coretemp' /sys/class/hwmon/*/name | head -1 | sed 's/name$/temp1_input/')"]
+            "df -B1 --output=used,size \"$1\" | tail -1; " +
+            "for n in k10temp coretemp zenpower cpu_thermal acpitz; do " +
+            "f=$(grep -lx \"$n\" /sys/class/hwmon/*/name 2>/dev/null | head -1); " +
+            "[ -n \"$f\" ] && { cat \"${f%name}temp1_input\"; break; }; done",
+            "sh", Constants.diskPath]
         stdout: StdioCollector { onStreamFinished: root.parse(text) }
     }
     Timer {

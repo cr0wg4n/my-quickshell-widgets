@@ -26,11 +26,15 @@ QtObject {
             if (root.hasOwnProperty(key)) root[key] = colors[key] // only the keys declared above
     }
 
-    Component.onCompleted: {
-        if (auto && Constants.theme !== "auto")
+    // Reacts to Constants.theme changing, including the config file loading after startup.
+    function refresh() {
+        if (!preset && Constants.theme !== "auto")
             console.log("unknown theme '" + Constants.theme + "', using auto")
         if (preset) apply(preset)
+        else file.reload() // back to following ML4W
     }
+    onPresetChanged: refresh()
+    Component.onCompleted: if (preset) refresh()
 
     property var file: FileView {
         path: root.auto ? Constants.colorsPath : ""

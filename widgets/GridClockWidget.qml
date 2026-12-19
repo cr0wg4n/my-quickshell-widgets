@@ -2,11 +2,11 @@ import Quickshell
 import QtQuick
 import "../common"
 
-// Alternative clock (not loaded by shell.qml): the day as 96 squares, one per 15 minutes.
+// Alternative clock (enable as "gridClock"): the day as 96 squares, one per 15 minutes.
 // Squares for elapsed time fade out, like a GitHub contributions graph emptying.
 GlassWindow {
-    implicitWidth: 210
-    implicitHeight: 220
+    baseWidth: 210
+    baseHeight: 220
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 

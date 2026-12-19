@@ -1,13 +1,14 @@
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import QtQuick
 import "../common"
 
 // Screen time per focused app today (top 5) and system uptime.
 GlassWindow {
     id: root
-    implicitWidth: Constants.cardWidth
-    implicitHeight: 230
+    baseWidth: Constants.cardWidth
+    baseHeight: list.implicitHeight + 32 // grows with the number of apps
 
     property string day: today()
     property string focused: ""   // window class in focus, "" when none
@@ -25,10 +26,9 @@ GlassWindow {
     }
 
     // Count one second for the focused app and rebuild the ranking.
-    // shortcut: no idle detection, so an unattended focused window keeps counting; add one if it matters
     function tick() {
         if (today() !== day) { seconds = ({}); day = today() }
-        if (focused) {
+        if (focused && !idle.isIdle) {
             const counts = seconds
             counts[focused] = (counts[focused] || 0) + 1
             seconds = counts
@@ -36,6 +36,13 @@ GlassWindow {
         const sorted = Object.entries(seconds).sort((a, b) => b[1] - a[1])
         total = sorted.reduce((sum, entry) => sum + entry[1], 0)
         ranking = sorted.slice(0, Constants.topAppsCount)
+    }
+
+    IdleMonitor { // pauses counting after Constants.idleTimeoutSec without input
+        id: idle
+        enabled: Constants.idleTimeoutSec > 0
+        timeout: Constants.idleTimeoutSec
+        respectInhibitors: false // video playback must not count as "active"
     }
 
     // --- sources -----------------------------------------------------------
@@ -82,7 +89,8 @@ GlassWindow {
     // --- view ------------------------------------------------------------------
 
     Column {
-        anchors { fill: parent; margins: 16 }
+        id: list
+        anchors { top: parent.top; left: parent.left; right: parent.right; margins: 16 }
         spacing: 10
 
         Row { // header: uptime left, today's total right

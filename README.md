@@ -28,16 +28,16 @@ make run        # Ctrl+C to quit
 Keep it:
 
 ```sh
-make install    # safe to run again
+make install    # links it and starts it now; safe to run again
 ```
 
-then add this to your Hyprland autostart, inside `hl.on("hyprland.start", ...)`:
+To also start it at login, add this to your Hyprland autostart, inside `hl.on("hyprland.start", ...)`:
 
 ```lua
 hl.exec_cmd("qs -n -d -c mystical-widgets")
 ```
 
-Start now with that same command, stop with `qs kill -c mystical-widgets`. To uninstall, remove the autostart line, stop it, and run `make uninstall`.
+Stop it with `qs kill -c mystical-widgets`. To uninstall, remove the autostart line, stop it, and run `make uninstall`.
 
 ## Configuration
 

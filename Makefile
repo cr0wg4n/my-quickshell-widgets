@@ -1,19 +1,9 @@
-.PHONY: install uninstall check run start stop restart logs
+.PHONY: install check run start stop restart logs
 
-NAME := mystical-widgets
-DEST := $(or $(XDG_CONFIG_HOME),$(HOME)/.config)/quickshell/$(NAME)
-
-install:  ## safe to run repeatedly; links into ~/.config/quickshell and starts the widgets
-	@mkdir -p $(dir $(DEST))
-	@if [ -e "$(DEST)" ] && [ ! -L "$(DEST)" ]; then \
-		echo "$(DEST) exists and is not a symlink; move it away first" >&2; exit 1; fi
-	@ln -sfn $(CURDIR) $(DEST)
-	@echo "Installed: $(DEST) -> $(CURDIR)"
-	@qs -n -d -c $(NAME) >/dev/null 2>&1 || true # start now; -n skips it if already running
-	@echo "Autostart: add to hl.on(\"hyprland.start\", ...):  hl.exec_cmd(\"qs -n -d -c $(NAME)\")"
-
-uninstall:
-	@if [ -L "$(DEST)" ]; then rm "$(DEST)" && echo "Removed $(DEST)"; else echo "Nothing to remove"; fi
+install:  ## start the widgets now (safe to run again) and print the login-autostart line
+	@qs -n -d -p $(CURDIR) >/dev/null 2>&1 || true # -n skips it if already running
+	@echo "Started. To start at login, add this to your Hyprland autostart (see README):"
+	@echo '  hl.exec_cmd("qs -n -d -p $(CURDIR)")'
 
 check:    ## smoke test (stops running widgets): loads all three widgets, fails on any QML warning/error
 	@qs kill -p . >/dev/null 2>&1 || true

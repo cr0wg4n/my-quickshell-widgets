@@ -1,7 +1,7 @@
 {
   "theme": "auto",
   "enabledWidgets": ["clock", "stats", "appTime"],
-  "corner": "top-right",
+  "corner": "top-left",
   "monitor": "",
   "scale": 1,
   "panelTintOpacity": 0.8,

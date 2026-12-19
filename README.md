@@ -48,18 +48,11 @@ Stop it any time with `make stop`.
 
 What it does: `-p` is the folder with `shell.qml`, `-d` runs it in the background, and `-n` skips it if it is already running, so it is safe to run twice. The `sleep 5` is for ML4W users: ML4W's startup script runs `killall qs` early, which would kill the widgets if they started first. It does no harm elsewhere.
 
-If you move the folder, update the path. To uninstall: delete the line, run `make stop`, and delete the folder (optionally also `~/.config/mystical-widgets` and `~/.local/state/quickshell-apptime-*.json`).
+If you move the folder, update the path. To uninstall: delete the line, run `make uninstall` (stops the widgets, removes the config if you never edited it, and deletes the saved app-time data), then delete the folder.
 
 ## Configuration
 
-Optional: without a config file everything uses the defaults below. To change something:
-
-```sh
-mkdir -p ~/.config/mystical-widgets
-cp config.example.json ~/.config/mystical-widgets/config.json
-```
-
-then keep only the keys you want. Changes apply as soon as you save, and the file lives outside the repo, so `git pull` never conflicts with it. Invalid values fall back to the default (a broken JSON file is ignored and logged).
+`make install` creates `~/.config/mystical-widgets/config.json` for you (a copy of `config.example.json`, never overwritten if it exists). Edit it and keep only the keys you want; without it everything uses the defaults below. Changes apply as soon as you save, and the file lives outside the repo, so `git pull` never conflicts with it. Invalid values fall back to the default (a broken JSON file is ignored and logged).
 
 | Key | Default | Meaning |
 |---|---|---|

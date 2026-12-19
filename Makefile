@@ -1,9 +1,19 @@
-.PHONY: install check run start stop restart logs
+.PHONY: install uninstall check run start stop restart logs
 
-install:  ## start the widgets now (safe to run again) and print the login-autostart line
+CONF := $(or $(XDG_CONFIG_HOME),$(HOME)/.config)/mystical-widgets/config.json
+
+install:  ## create your config if missing, start the widgets now (safe to run again), print the login-autostart line
+	@mkdir -p $(dir $(CONF)) && { [ -e $(CONF) ] || { cp config.example.json $(CONF) && echo "Created $(CONF) (edit it; saved changes apply live)"; }; }
 	@qs -n -d -p $(CURDIR) >/dev/null 2>&1 || true # -n skips it if already running
 	@echo "Started. To start at login, add this to your Hyprland autostart (see README):"
 	@echo '  hl.exec_cmd("sh -c '"'"'sleep 5; exec qs -n -d -p $(CURDIR)'"'"'")'
+
+uninstall: stop  ## stop the widgets, remove your config if you never edited it, delete saved app-time state
+	@if [ -e $(CONF) ]; then \
+		if cmp -s config.example.json $(CONF); then rm -f $(CONF); rmdir $(dir $(CONF)) 2>/dev/null; echo "Removed unedited $(CONF)"; \
+		else echo "Kept $(CONF) (you edited it; delete it yourself if you want)"; fi; fi
+	@rm -f $(HOME)/.local/state/quickshell-apptime-*.json
+	@echo "Now delete the autostart line from your Hyprland config (see README) and this folder."
 
 check:    ## smoke test (stops running widgets): loads all three widgets, fails on any QML warning/error
 	@qs kill -p . >/dev/null 2>&1 || true

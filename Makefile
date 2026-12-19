@@ -3,7 +3,7 @@
 install:  ## start the widgets now (safe to run again) and print the login-autostart line
 	@qs -n -d -p $(CURDIR) >/dev/null 2>&1 || true # -n skips it if already running
 	@echo "Started. To start at login, add this to your Hyprland autostart (see README):"
-	@echo '  hl.exec_cmd("qs -n -d -p $(CURDIR)")'
+	@echo '  hl.exec_cmd("sh -c '"'"'sleep 5; exec qs -n -d -p $(CURDIR)'"'"'")'
 
 check:    ## smoke test (stops running widgets): loads all three widgets, fails on any QML warning/error
 	@qs kill -p . >/dev/null 2>&1 || true

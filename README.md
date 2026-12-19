@@ -37,24 +37,18 @@ Stop it any time with `make stop`.
 
 `make install` only starts the widgets for this session. To have them start with Hyprland, add one line to your Hyprland config, inside the `hl.on("hyprland.start", function () ... end)` block. If you use the ML4W dotfiles, that block is in `~/.config/hypr/conf/autostart.lua`; otherwise it is wherever your config starts programs.
 
-1. Run `make install` again and copy the line it prints. It already has the right path to your clone, for example:
+1. Run `make install` again and copy the line it prints. It already has the right path to your clone:
 
    ```lua
-   hl.exec_cmd("qs -n -d -p /home/you/my-quickshell-widgets")
+   hl.exec_cmd("sh -c 'sleep 5; exec qs -n -d -p /home/you/my-quickshell-widgets'")
    ```
 
 2. Paste it just before the block's closing `end)`.
-3. Log out and back in (or just run the same `qs` command to start it now).
+3. Log out and back in (or run the `qs` part in a terminal to start it now).
 
-What the flags mean: `-p` is the folder with `shell.qml`, `-d` runs it in the background, `-n` skips it if it is already running, so the line is safe to run twice.
+What it does: `-p` is the folder with `shell.qml`, `-d` runs it in the background, and `-n` skips it if it is already running, so it is safe to run twice. The `sleep 5` is for ML4W users: ML4W's startup script runs `killall qs` early, which would kill the widgets if they started first. It does no harm elsewhere.
 
-**ML4W users:** ML4W's own startup script runs `killall qs`, which would kill the widgets if they start too early. Use this line instead, which waits for ML4W's shell first (replace the path):
-
-```lua
-hl.exec_cmd("sh -c 'for i in $(seq 30); do pgrep -f quickshell/overview >/dev/null && break; sleep 1; done; sleep 1; exec qs -n -d -p /home/you/my-quickshell-widgets'")
-```
-
-If you move the folder, update the path in that line. To uninstall: delete the line, run `make stop`, and delete the folder.
+If you move the folder, update the path. To uninstall: delete the line, run `make stop`, and delete the folder.
 
 ## Configuration
 

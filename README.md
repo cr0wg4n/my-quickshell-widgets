@@ -2,11 +2,12 @@
 
 ![The widgets on my desktop](docs/images/my-machine.jpg)
 
-Three desktop widgets for [Quickshell](https://quickshell.org) that follow your ML4W colors:
+Desktop widgets for [Quickshell](https://quickshell.org) that follow your ML4W colors:
 
 - **Clock**: analog clock with a turning rune ring
 - **Stats**: rings for CPU, RAM and storage, plus CPU temperature and power draw
 - **App time**: today's time per app, and uptime
+- **Globe** (off by default): spinning wireframe world with your country highlighted
 
 They sit on the desktop, above the wallpaper and under your windows.
 
@@ -57,8 +58,10 @@ If you move the folder, update the path. To uninstall: delete the line, run `mak
 | Key | Default | Meaning |
 |---|---|---|
 | `theme` | `"auto"` | See Themes |
-| `enabledWidgets` | `["clock", "stats", "appTime"]` | Which widgets show |
+| `enabledWidgets` | `["clock", "stats", "appTime"]` | Which widgets show; also `"globe"` |
 | `corner` | `"top-right"` | Also `top-left`, `bottom-left`, `bottom-right` |
+| `globeCorner` | `"top-left"` | Same values as `corner`; best in a different one |
+| `country` | `""` | Country on the globe, like `"BO"`; empty = from your timezone |
 | `monitor` | `""` | Output name like `"DP-1"`; empty = default |
 | `scale` | `1` | Size multiplier, 0.5 to 3 |
 | `panelTintOpacity` | `0.8` | Panel darkness, 0 to 1 |
@@ -83,6 +86,7 @@ To add one, copy an entry in `common/Palettes.qml`.
 shell.qml        entry point: loads and stacks the enabled widgets
 widgets/         one file per widget
 common/          Theme, Palettes, Constants (defaults), GlassWindow (base panel), Ring, Icon
+common/globe/    world map and globe shader, built by tools/make-globe.py
 ```
 
 - **New widget**: a file in `widgets/` with a `GlassWindow { ... }` root, plus a `LazyLoader` in `shell.qml` (copy one, and chain its `stackOffset` like the others). Enable it by adding its name to `enabledWidgets`.
@@ -98,10 +102,11 @@ Other commands: `make start`, `make stop`, `make restart`, `make logs`.
 - App time keeps its counts in `~/.local/state/quickshell-apptime-<date>.json`; up to 10 s are lost if killed.
 - Temperature shows `n/a` without a `k10temp`, `coretemp`, `zenpower`, `cpu_thermal` or `acpitz` sensor.
 - Power shows the battery draw when unplugged, else CPU package power from RAPL, which is root-only by default (`n/a`). To allow it until reboot: `sudo chmod o+r /sys/class/powercap/intel-rapl:*/energy_uj` (only on a single-user machine: RAPL can leak data to other users).
+- The globe reads your country from the system timezone (offline); with `UTC` nothing is highlighted.
 - All built-in themes are dark.
 
 ## License
 
-MIT. Icons from [Lucide](https://lucide.dev) (ISC).
+MIT. Icons from [Lucide](https://lucide.dev) (ISC). Map from [Natural Earth](https://www.naturalearthdata.com) (public domain).
 
 Made with ❤️ by [cr0wg4n](https://github.com/cr0wg4n)

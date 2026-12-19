@@ -13,6 +13,10 @@ PanelWindow {
     property real cornerRadius: Constants.panelRadius // use baseWidth / 2 for a circle
     property int stackOffset: Constants.panelMargin   // distance from the top/bottom edge
 
+    property string corner: Constants.corner
+    readonly property bool atTop: corner.startsWith("top")
+    readonly property bool atRight: corner.endsWith("right")
+
     // Where the next widget in the stack starts.
     readonly property int bottomEdge: stackOffset + implicitHeight + Constants.panelGap
 
@@ -21,12 +25,12 @@ PanelWindow {
     implicitWidth: Math.round(baseWidth * Constants.scale)
     implicitHeight: Math.round(baseHeight * Constants.scale)
 
-    anchors { top: Constants.atTop; bottom: !Constants.atTop; right: Constants.atRight; left: !Constants.atRight }
+    anchors { top: atTop; bottom: !atTop; right: atRight; left: !atRight }
     margins {
-        top: Constants.atTop ? stackOffset : 0
-        bottom: Constants.atTop ? 0 : stackOffset
-        right: Constants.atRight ? Constants.panelMargin : 0
-        left: Constants.atRight ? 0 : Constants.panelMargin
+        top: atTop ? stackOffset : 0
+        bottom: atTop ? 0 : stackOffset
+        right: atRight ? Constants.panelMargin : 0
+        left: atRight ? 0 : Constants.panelMargin
     }
     color: "transparent"
     exclusiveZone: 0

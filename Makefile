@@ -15,10 +15,10 @@ uninstall: stop  ## stop the widgets, remove your config if you never edited it,
 	@rm -f $(HOME)/.local/state/quickshell-apptime-*.json
 	@echo "Now delete the autostart line from your Hyprland config (see README) and this folder."
 
-check:    ## smoke test (stops running widgets): loads all three widgets, fails on any QML warning/error
+check:    ## smoke test (stops running widgets): loads every widget, fails on any QML warning/error
 	@qs kill -p . >/dev/null 2>&1 || true
 	@d=$$(mktemp -d); mkdir $$d/mystical-widgets; \
-	echo '{"enabledWidgets":["clock","stats","appTime"]}' > $$d/mystical-widgets/config.json; \
+	echo '{"enabledWidgets":["clock","stats","appTime","globe"]}' > $$d/mystical-widgets/config.json; \
 	out=$$(XDG_CONFIG_HOME=$$d timeout 8 qs -p . 2>&1 | grep -E "WARN|ERROR" | grep -v "built against Qt"); \
 	rm -rf $$d; \
 	if [ -n "$$out" ]; then echo "$$out"; echo "check: FAILED"; exit 1; else echo "check: ok"; fi

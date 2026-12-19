@@ -42,7 +42,7 @@ void main() {
     vec3 texels[9];
     float isLand = 0.0, isCountry = 0.0, outline = 0.0;
     for (int i = 0; i < 9; i++) {
-        vec3 s = surface(p + vec2(float(i % 3 - 1), float(i / 3 - 1)) * pixel * 0.6);
+        vec3 s = surface(p + vec2(mod(float(i), 3.0) - 1.0, floor(float(i) / 3.0) - 1.0) * pixel * 0.6);
         float lon = spin + atan(s.x, s.z);
         vec2 uv = vec2(fract(lon / (2.0 * PI) + 0.5), 0.5 - asin(clamp(s.y, -1.0, 1.0)) / PI);
         texels[i] = textureLod(map, uv, 0.0).rgb;

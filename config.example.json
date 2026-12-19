@@ -1,8 +1,8 @@
 {
   "theme": "auto",
-  "enabledWidgets": ["clock", "stats", "appTime"],
-  "corner": "top-left",
-  "globeCorner": "top-right",
+  "enabledWidgets": ["clock", "stats", "appTime", "globe"],
+  "corner": "top-right",
+  "globeCorner": "top-left",
   "country": "",
   "monitor": "",
   "scale": 1,

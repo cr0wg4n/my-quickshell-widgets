@@ -7,7 +7,7 @@ Desktop widgets for [Quickshell](https://quickshell.org) that follow your ML4W c
 - **Clock**: analog clock with a turning rune ring
 - **Stats**: rings for CPU, RAM and storage, plus CPU temperature and power draw
 - **App time**: today's time per app, and uptime
-- **Globe** (off by default): spinning wireframe world with your country highlighted
+- **Globe**: spinning wireframe world with your country highlighted
 
 They sit on the desktop, above the wallpaper and under your windows.
 
@@ -58,7 +58,7 @@ If you move the folder, update the path. To uninstall: delete the line, run `mak
 | Key | Default | Meaning |
 |---|---|---|
 | `theme` | `"auto"` | See Themes |
-| `enabledWidgets` | `["clock", "stats", "appTime"]` | Which widgets show; also `"globe"` |
+| `enabledWidgets` | `["clock", "stats", "appTime", "globe"]` | Which widgets show |
 | `corner` | `"top-right"` | Also `top-left`, `bottom-left`, `bottom-right` |
 | `globeCorner` | `"top-left"` | Same values as `corner`; best in a different one |
 | `country` | `""` | Country on the globe, like `"BO"`; empty = from your timezone |

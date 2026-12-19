@@ -5,7 +5,7 @@
 Three desktop widgets for [Quickshell](https://quickshell.org) that follow your ML4W colors:
 
 - **Clock**: analog clock with a turning rune ring
-- **Stats**: rings for CPU, RAM and storage, plus CPU temperature
+- **Stats**: rings for CPU, RAM and storage, plus CPU temperature and power draw
 - **App time**: today's time per app, and uptime
 
 They sit on the desktop, above the wallpaper and under your windows.
@@ -87,6 +87,7 @@ common/          Theme, Palettes, Constants (defaults), GlassWindow (base panel)
 
 - **New widget**: a file in `widgets/` with a `GlassWindow { ... }` root, plus a `LazyLoader` in `shell.qml` (copy one, and chain its `stackOffset` like the others). Enable it by adding its name to `enabledWidgets`.
 - **New icon**: put a [Lucide](https://lucide.dev) SVG in `common/icons/` with `currentColor` replaced by `white`.
+- **New stat line**: echo a tagged line (`tag value`) at the end of the probe in `widgets/StatsWidget.qml`, read it in the tag loop of `parse()`, and add a row to the `Repeater` model.
 - **Above windows instead of under**: use `WlrLayer.Top` in `common/GlassWindow.qml`.
 - **Test**: `make check` loads every widget and fails on QML errors. It stops running widgets; use `make start` after.
 
@@ -96,6 +97,7 @@ Other commands: `make start`, `make stop`, `make restart`, `make logs`.
 
 - App time keeps its counts in `~/.local/state/quickshell-apptime-<date>.json`; up to 10 s are lost if killed.
 - Temperature shows `n/a` without a `k10temp`, `coretemp`, `zenpower`, `cpu_thermal` or `acpitz` sensor.
+- Power shows the battery draw when unplugged, else CPU package power from RAPL, which is root-only by default (`n/a`). To allow it until reboot: `sudo chmod o+r /sys/class/powercap/intel-rapl:*/energy_uj` (only on a single-user machine: RAPL can leak data to other users).
 - All built-in themes are dark.
 
 ## License

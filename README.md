@@ -48,11 +48,18 @@ Stop it any time with `make stop`.
 
 What it does: `-p` is the folder with `shell.qml`, `-d` runs it in the background, and `-n` skips it if it is already running, so it is safe to run twice. The `sleep 5` is for ML4W users: ML4W's startup script runs `killall qs` early, which would kill the widgets if they started first. It does no harm elsewhere.
 
-If you move the folder, update the path. To uninstall: delete the line, run `make stop`, and delete the folder.
+If you move the folder, update the path. To uninstall: delete the line, run `make stop`, and delete the folder (optionally also `~/.config/mystical-widgets` and `~/.local/state/quickshell-apptime-*.json`).
 
 ## Configuration
 
-Optional. Copy `config.example.json` to `~/.config/mystical-widgets/config.json` and keep the keys you want. It reloads live and lives outside the repo, so `git pull` never conflicts with it.
+Optional: without a config file everything uses the defaults below. To change something:
+
+```sh
+mkdir -p ~/.config/mystical-widgets
+cp config.example.json ~/.config/mystical-widgets/config.json
+```
+
+then keep only the keys you want. Changes apply as soon as you save, and the file lives outside the repo, so `git pull` never conflicts with it. Invalid values fall back to the default (a broken JSON file is ignored and logged).
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -85,7 +92,7 @@ widgets/         one file per widget
 common/          Theme, Palettes, Constants (defaults), GlassWindow (base panel), Ring, Icon
 ```
 
-- **New widget**: a file in `widgets/` with a `GlassWindow { ... }` root, plus a `LazyLoader` in `shell.qml` (copy one).
+- **New widget**: a file in `widgets/` with a `GlassWindow { ... }` root, plus a `LazyLoader` in `shell.qml` (copy one, and chain its `stackOffset` like the others). Enable it by adding its name to `enabledWidgets`.
 - **New icon**: put a [Lucide](https://lucide.dev) SVG in `common/icons/` with `currentColor` replaced by `white`.
 - **Above windows instead of under**: use `WlrLayer.Top` in `common/GlassWindow.qml`.
 - **Test**: `make check` loads every widget and fails on QML errors. It stops running widgets; use `make start` after.

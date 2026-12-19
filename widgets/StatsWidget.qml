@@ -98,10 +98,10 @@ GlassWindow {
             model: [
                 { icon: "cpu", tint: Theme.primary, size: 17, text: Math.round(root.cpu * 100) + " %" },
                 { icon: "thermometer", tint: Theme.primary, size: 12, text: isNaN(root.temp) ? "n/a" : Math.round(root.temp) + " °C" },
-                { icon: "zap", tint: Theme.primary, size: 12, text: isNaN(root.watts) ? "n/a" : root.watts.toFixed(1) + " W" },
+                { icon: "zap", tint: Theme.primary, size: 12, text: isNaN(root.watts) ? "" : root.watts.toFixed(1) + " W" },
                 { icon: "memory-stick", tint: Theme.secondary, size: 12, text: root.ramUsed.toFixed(1) + " / " + root.ramTotal.toFixed(0) + " GiB" },
                 { icon: "hard-drive", tint: Theme.tertiary, size: 12, text: root.diskUsed.toFixed(0) + " / " + root.diskTotal.toFixed(0) + " GiB" }
-            ]
+            ].filter(row => row.text)
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 6

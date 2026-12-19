@@ -101,7 +101,7 @@ Other commands: `make start`, `make stop`, `make restart`, `make logs`.
 
 - App time keeps its counts in `~/.local/state/quickshell-apptime-<date>.json`; up to 10 s are lost if killed.
 - Temperature shows `n/a` without a `k10temp`, `coretemp`, `zenpower`, `cpu_thermal` or `acpitz` sensor.
-- Power shows the battery draw when unplugged, else CPU package power from RAPL, which is root-only by default (`n/a`). To allow it until reboot: `sudo chmod o+r /sys/class/powercap/intel-rapl:*/energy_uj` (only on a single-user machine: RAPL can leak data to other users).
+- Power shows the battery draw when unplugged, else CPU package power from RAPL, which is root-only by default (the power line is hidden). To allow it until reboot: `sudo chmod o+r /sys/class/powercap/intel-rapl:*/energy_uj` (only on a single-user machine: RAPL can leak data to other users).
 - The globe reads your country from the system timezone (offline); with `UTC` nothing is highlighted.
 - All built-in themes are dark.
 
